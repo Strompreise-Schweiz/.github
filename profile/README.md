@@ -25,8 +25,8 @@ yesterday for today's dynamic tariff? The original sources answer only the curre
 This organization collects the data and publishes it that way:
 
 - **One schema.** Published files stay valid VSE files. Additions are only additive.
-- **What you pay.** A tariff file lists energy, grid, metering and fees separately. A product puts
-  them together, as a price sheet does: the standard product of a household, per month and per kWh.
+- **What a household has.** A tariff file lists energy, grid, metering and fees separately, often dozens of
+  tariffs. `basicSupply` names those of a household in the basic supply. Nothing is summed.
 - **Validated.** Every change is checked against JSON Schemas and semantic rules (time coverage, product references).
 - **Traceable.** Each file is stored in Git. Every change has a date and a diff, and dynamic tariffs are archived per day.
 - **Cheap to run.** No server. GitHub Actions fetches and validates, files are served from stable URLs.
@@ -86,9 +86,8 @@ one domain, whether they live in the hub or in their own repo:
 - [`data.strompreise-schweiz.ch/index.json`](https://data.strompreise-schweiz.ch/index.json): every utility
 - `data.strompreise-schweiz.ch/<utility>/index.json`: all URLs of one utility, for example
   [EKZ](https://data.strompreise-schweiz.ch/ekz/index.json)
-- `data.strompreise-schweiz.ch/<utility>/products/standard/<year>.json`: what a household in the basic
-  supply pays, every component and the total, where the standard product is defined, for example
-  [EKZ 2026](https://data.strompreise-schweiz.ch/ekz/products/standard/2026.json)
+- `data.strompreise-schweiz.ch/<utility>/tariffs/<year>.json`: all tariffs of a year, with `basicSupply`,
+  for example [EKZ 2026](https://data.strompreise-schweiz.ch/ekz/tariffs/2026.json)
 - [`data.strompreise-schweiz.ch/status.html`](https://data.strompreise-schweiz.ch/status.html): what the checks found for every utility
 
 A utility can move between the hub and an own repo without any of these URLs changing. See
@@ -101,8 +100,8 @@ workflow of `tariff-core`, which does the work. New data is committed, and each 
 
 | When | Workflow in the data repo | Reusable workflow in `tariff-core` | Result in `data/` |
 |---|---|---|---|
-| Every evening at 18:35, 20:05 and 22:05 Swiss time, or by hand. Own repos only | `update-prices.yml` | `reusable-update.yml`: `fetch.ts --prices`, `build.ts`, commit | the day prices: `sources/days/`, `tariffs/<year>/<tariff>/`, `products/<id>/<year>/`, today and tomorrow in `tariffs/current/` and `products/<id>/latest.json` |
-| Mondays 06:20, daily from 1 to 15 September, after a push to `curation/` or `config/`, or by hand | `update-tariffs.yml` | `reusable-update.yml`: `fetch.ts --tariffs`, `build.ts`, commit | the yearly files: `sources/<name>.json`, `tariffs/<year>.json`, `products/<id>/<year>.json`, `checks.json`, `index.json` |
+| Every evening at 18:35, 20:05 and 22:05 Swiss time, or by hand. Own repos only | `update-prices.yml` | `reusable-update.yml`: `fetch.ts --prices`, `build.ts`, commit | the day prices: `sources/days/`, `tariffs/<year>/<tariff>/`, today and tomorrow in `tariffs/current/` |
+| Mondays 06:20, daily from 1 to 15 September, after a push to `curation/` or `config/`, or by hand | `update-tariffs.yml` | `reusable-update.yml`: `fetch.ts --tariffs`, `build.ts`, commit | the yearly files: `sources/<name>.json`, `tariffs/<year>.json`, `checks.json`, `index.json` |
 | Each push and pull request | `validate.yml` | `reusable-validate.yml`: `validate.ts` | passes or fails, no commit |
 | After a push to `data/` or an update run | `pages.yml` | `reusable-pages.yml`: `build-site.ts`, deploy | `data.strompreise-schweiz.ch/<utility>/` |
 
