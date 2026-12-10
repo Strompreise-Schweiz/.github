@@ -52,8 +52,8 @@ flowchart LR
 
   U -->|fetch| H
   U -->|fetch| O
-  C -.->|workflows @main| H
-  C -.->|workflows @main| O
+  C -.->|workflows @v11| H
+  C -.->|workflows @v11| O
   T -.->|new repo from| O
   H -->|deploy| P
   O -->|deploy| P
@@ -108,8 +108,9 @@ workflow of `tariff-core`, which does the work. New data is committed, and each 
 | Each push and pull request | `validate.yml` | `reusable-validate.yml`: `validate.ts` | passes or fails, no commit |
 | After a push to `data/` or an update run | `pages.yml` | `reusable-pages.yml`: `build-site.ts`, deploy | `data.strompreise-schweiz.ch/<utility>/` |
 
-Every data repo calls the reusable workflows of `tariff-core` from `main`, so a fix there applies to
-every utility at once. The hub repo has no `update-prices.yml`: day prices commit every day and belong
+Every data repo calls the reusable workflows of `tariff-core` from the major tag (`@v11`), with the
+engine of the same tag. A fix released in that major applies to every utility at once; a breaking change
+reaches a repo only when it switches to the next major. The hub repo has no `update-prices.yml`: day prices commit every day and belong
 in an own repo.
 
 ### Fixing the data
