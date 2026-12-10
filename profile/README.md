@@ -25,9 +25,12 @@ yesterday for today's dynamic tariff? The original sources answer only the curre
 This organization collects the data and publishes it that way:
 
 - **One schema.** Published files stay valid VSE files. Additions are only additive.
-- **What a household has.** A tariff file lists energy, grid, metering and fees separately, often dozens of
-  tariffs. `basicSupply` names those of a household in the basic supply. Nothing is summed.
-- **Validated.** Every change is checked against JSON Schemas and semantic rules (time coverage, product references).
+- **Original and corrected.** The file of the utility is stored unchanged. Next to it is the corrected
+  file, with every correction and its reason, and `checks.json` with what is still wrong.
+- **What belongs together.** A tariff file lists energy, grid, metering and fees separately, often dozens
+  of tariffs. `customerGroups` names those of a household in the basic supply (`standard`) and of other
+  groups such as dynamic tariffs. Only ids, nothing is summed.
+- **Validated.** Every change is checked against JSON Schemas and semantic rules (time coverage, references between tariffs).
 - **Traceable.** Each file is stored in Git. Every change has a date and a diff, and dynamic tariffs are archived per day.
 - **Cheap to run.** No server. GitHub Actions fetches and validates, files are served from stable URLs.
 - **Open.** Anyone can read the code, report errors, propose changes and discuss in public.
@@ -86,7 +89,7 @@ one domain, whether they live in the hub or in their own repo:
 - [`data.strompreise-schweiz.ch/index.json`](https://data.strompreise-schweiz.ch/index.json): every utility
 - `data.strompreise-schweiz.ch/<utility>/index.json`: all URLs of one utility, for example
   [EKZ](https://data.strompreise-schweiz.ch/ekz/index.json)
-- `data.strompreise-schweiz.ch/<utility>/tariffs/<year>.json`: all tariffs of a year, with `basicSupply`,
+- `data.strompreise-schweiz.ch/<utility>/tariffs/<year>.json`: all tariffs of a year, with `customerGroups`,
   for example [EKZ 2026](https://data.strompreise-schweiz.ch/ekz/tariffs/2026.json)
 - [`data.strompreise-schweiz.ch/status.html`](https://data.strompreise-schweiz.ch/status.html): what the checks found for every utility
 
@@ -108,6 +111,16 @@ workflow of `tariff-core`, which does the work. New data is committed, and each 
 Every data repo calls the reusable workflows of `tariff-core` from `main`, so a fix there applies to
 every utility at once. The hub repo has no `update-prices.yml`: day prices commit every day and belong
 in an own repo.
+
+### Fixing the data
+
+1. `checks.json` of a utility lists what is wrong, and the
+   [status page](https://data.strompreise-schweiz.ch/status.html) shows it for every utility. `owner`
+   says who has to act: the utility, this project, or nobody.
+2. A person fixes it in `curation/<year>.json` of the utility, each change with a reason. The
+   [table in tariff-core](https://github.com/Strompreise-Schweiz/tariff-core#what-a-person-does) says
+   which entry fixes what. Corrections are welcome as pull requests.
+3. After a push the data is rebuilt and published.
 
 ### Other repositories
 
