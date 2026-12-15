@@ -28,8 +28,8 @@ This organization collects the data and publishes it that way:
 - **Original and corrected.** The file of the utility is stored unchanged. Next to it is the corrected
   file, with every correction and its reason, and `checks.json` with what is still wrong.
 - **What belongs together.** A tariff file lists energy, grid, metering and fees separately, often dozens
-  of tariffs. `customerGroups` names those of a household in the basic supply (`standard`) and of other
-  groups such as dynamic tariffs. Only ids, nothing is summed.
+  of tariffs. `products` names those of a household in the basic supply (`standard`) and of other
+  products such as dynamic tariffs. Only ids, nothing is summed.
 - **Validated.** Every change is checked against JSON Schemas and semantic rules (time coverage, references between tariffs).
 - **Traceable.** Each file is stored in Git. Every change has a date and a diff, and dynamic tariffs are archived per day.
 - **Cheap to run.** No server. GitHub Actions fetches and validates, files are served from stable URLs.
@@ -52,8 +52,8 @@ flowchart LR
 
   U -->|fetch| H
   U -->|fetch| O
-  C -.->|workflows @v11| H
-  C -.->|workflows @v11| O
+  C -.->|workflows @v12| H
+  C -.->|workflows @v12| O
   T -.->|new repo from| O
   H -->|deploy| P
   O -->|deploy| P
@@ -89,7 +89,7 @@ one domain, whether they live in the hub or in their own repo:
 - [`data.strompreise-schweiz.ch/index.json`](https://data.strompreise-schweiz.ch/index.json): every utility
 - `data.strompreise-schweiz.ch/<utility>/index.json`: all URLs of one utility, for example
   [EKZ](https://data.strompreise-schweiz.ch/ekz/index.json)
-- `data.strompreise-schweiz.ch/<utility>/tariffs/<year>.json`: all tariffs of a year, with `customerGroups`,
+- `data.strompreise-schweiz.ch/<utility>/tariffs/<year>.json`: all tariffs of a year, with `products`,
   for example [EKZ 2026](https://data.strompreise-schweiz.ch/ekz/tariffs/2026.json)
 - [`data.strompreise-schweiz.ch/status.html`](https://data.strompreise-schweiz.ch/status.html): what the checks found for every utility
 
@@ -108,7 +108,7 @@ workflow of `tariff-core`, which does the work. New data is committed, and each 
 | Each push and pull request | `validate.yml` | `reusable-validate.yml`: `validate.ts` | passes or fails, no commit |
 | After a push to `data/` or an update run | `pages.yml` | `reusable-pages.yml`: `build-site.ts`, deploy | `data.strompreise-schweiz.ch/<utility>/` |
 
-Every data repo calls the reusable workflows of `tariff-core` from the major tag (`@v11`), with the
+Every data repo calls the reusable workflows of `tariff-core` from the major tag (`@v12`), with the
 engine of the same tag. A fix released in that major applies to every utility at once; a breaking change
 reaches a repo only when it switches to the next major. The hub repo has no `update-prices.yml`: day prices commit every day and belong
 in an own repo.
